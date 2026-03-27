@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can You Hear History? — 100 Years of Music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── STICKY HEADER ─────────────────────────────────────────────────────── -->
+  <header id="site-header">
+    <div id="header-text">
+      <h1>Can You Hear History?</h1>
+      <p id="subtitle">Tracing 100 years of war, joy &amp; disruption through 580,000 songs</p>
+    </div>
+
+    <nav id="feature-toggles" aria-label="Toggle audio features">
+      <span class="toggle-label">Show:</span>
+      <button class="toggle-btn active" data-feature="valence" title="How happy or sad a song sounds">
+        <span class="toggle-dot"></span>Valence <small>(mood)</small>
+      </button>
+      <button class="toggle-btn active" data-feature="energy" title="Intensity and power of a track">
+        <span class="toggle-dot"></span>Energy
+      </button>
+      <button class="toggle-btn active" data-feature="acousticness" title="How acoustic vs. electric a track is">
+        <span class="toggle-dot"></span>Acousticness
+      </button>
+      <button class="toggle-btn" data-feature="danceability" title="How suitable a track is for dancing">
+        <span class="toggle-dot"></span>Danceability
+      </button>
+    </nav>
+
+    <button id="play-btn" title="Animate through history year by year">
+      <span id="play-icon">&#9654;</span> Play History
+    </button>
+  </header>
+
+  <!-- ── MAIN VISUALIZATION ─────────────────────────────────────────────────── -->
+  <main id="viz-container">
+
+    <!-- ── TIMELINE SECTION ── -->
+    <section id="timeline-section" aria-label="Main timeline chart">
+      <div id="timeline-chart"></div>
+
+      <!-- Story card (slides in on annotation click) -->
+      <aside id="story-card" class="hidden" aria-live="polite">
+        <button id="story-close" aria-label="Close story card">&times;</button>
+        <div id="story-era-tag"></div>
+        <h3 id="story-title"></h3>
+        <p id="story-text"></p>
+        <div id="story-stats"></div>
+        <div id="story-hint">Click another era marker to explore</div>
+      </aside>
+    </section>
+
+    <!-- ── OVERVIEW / BRUSH SECTION ── -->
+    <section id="overview-section" aria-label="Timeline overview and brush selector">
+      <div id="overview-chart"></div>
+      <p id="overview-hint">
+        <span class="hint-icon">&#8596;</span> <strong>Drag</strong> to zoom into any decade &mdash; click a <strong>&#9650; marker</strong> to jump to a historical event
+      </p>
+    </section>
+
+    <!-- ── ERA DETAIL SECTION (hidden until brush) ── -->
+    <section id="detail-section" aria-label="Era song scatter plot">
+      <div id="detail-header">
+        <div id="detail-title-group">
+          <h2 id="detail-title">&#8592; Brush the timeline above to scatter its songs here</h2>
+          <p id="detail-subtitle">x-axis = mood &nbsp;&middot;&nbsp; y-axis = intensity &nbsp;&middot;&nbsp; color = year &nbsp;&middot;&nbsp; size = popularity</p>
+        </div>
+        <div id="detail-legend">
+          <span class="legend-year-label">1922</span>
+          <svg width="140" height="12" style="flex-shrink:0">
+            <defs>
+              <linearGradient id="viridis-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%"    stop-color="#440154"/>
+                <stop offset="11%"   stop-color="#482878"/>
+                <stop offset="22%"   stop-color="#3e4989"/>
+                <stop offset="33%"   stop-color="#31688e"/>
+                <stop offset="44%"   stop-color="#26828e"/>
+                <stop offset="55%"   stop-color="#1f9e89"/>
+                <stop offset="66%"   stop-color="#35b779"/>
+                <stop offset="77%"   stop-color="#6ece58"/>
+                <stop offset="88%"   stop-color="#b5de2b"/>
+                <stop offset="100%"  stop-color="#fde725"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="1" width="140" height="10" rx="5" fill="url(#viridis-grad)"/>
+          </svg>
+          <span class="legend-year-label">2020</span>
+          <span class="legend-sep">Year</span>
+        </div>
+      </div>
+      <div id="scatter-chart"></div>
+      <div id="scatter-axes-labels">
+        <span id="scatter-x-label">&#8592; Sadder &nbsp;&nbsp; Valence (mood) &nbsp;&nbsp; Happier &#8594;</span>
+        <span id="scatter-y-label">Energy &#8593;</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── TOOLTIP ────────────────────────────────────────────────────────────── -->
+  <div id="tooltip" class="hidden" role="tooltip">
+    <div id="tooltip-track"></div>
+    <div id="tooltip-artist"></div>
+    <div id="tooltip-meta"></div>
+    <div id="tooltip-bars"></div>
+  </div>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────────────────────── -->
+  <footer id="site-footer">
+    <span>Data: <a href="https://www.kaggle.com/datasets/yamaerenay/spotify-dataset-19212020-600k-tracks" target="_blank" rel="noopener">Spotify Dataset 1921–2020</a> via Kaggle (Yamac Eren Ay)</span>
+    <span class="footer-sep">&middot;</span>
+    <span>Visualization built with <a href="https://d3js.org" target="_blank" rel="noopener">D3.js v7</a></span>
+    <span class="footer-sep">&middot;</span>
+    <span>580,390 tracks &middot; 99 years</span>
+  </footer>
+
+  <!-- D3 v7 -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

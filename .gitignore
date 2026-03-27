@@ -1,0 +1,4 @@
+data/archive/
+*.pyc
+__pycache__/
+.DS_Store
